@@ -1,0 +1,67 @@
+<h2>Your Stats</h2>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+  <% if @metrics[:current_session] %>
+    <article>
+      <header><h4>Current Session</h4></header>
+      <table>
+        <tr><td>Score</td><td><strong><%= @metrics[:current_session][:session_score] %></strong></td></tr>
+        <tr><td>Questions</td><td><%= @metrics[:current_session][:questions_answered] %></td></tr>
+        <tr><td>Correct</td><td><%= @metrics[:current_session][:correct_answers] %></td></tr>
+        <tr><td>Accuracy</td><td><%= @metrics[:current_session][:accuracy] %>%</td></tr>
+        <tr><td>Best Streak (Session)</td><td><%= @metrics[:current_session][:max_streak] %></td></tr>
+        <tr><td>Max Difficulty</td><td><%= @metrics[:current_session][:max_difficulty] %>/5</td></tr>
+      </table>
+    </article>
+  <% end %>
+
+  <article>
+    <header><h4>Current State</h4></header>
+    <table>
+      <tr><td>Difficulty</td><td><strong><%= @metrics[:user_state][:current_difficulty] %></strong>/5</td></tr>
+      <tr><td>Current Streak</td><td><strong><%= @metrics[:user_state][:current_streak] %></strong></td></tr>
+      <tr><td>Max Streak</td><td><%= @metrics[:user_state][:max_streak] %></td></tr>
+      <tr><td>Total Score</td><td><strong><%= @metrics[:user_state][:total_score] %></strong></td></tr>
+    </table>
+  </article>
+
+  <article>
+    <header><h4>Lifetime Stats</h4></header>
+    <table>
+      <tr><td>Total Sessions</td><td><%= @metrics[:lifetime][:total_sessions] %></td></tr>
+      <tr><td>Total Questions</td><td><%= @metrics[:lifetime][:total_questions] %></td></tr>
+      <tr><td>Total Correct</td><td><%= @metrics[:lifetime][:total_correct] %></td></tr>
+      <tr><td>Overall Accuracy</td><td><%= @metrics[:lifetime][:overall_accuracy] %>%</td></tr>
+      <tr><td>Max Streak Ever</td><td><%= @metrics[:lifetime][:max_streak_ever] %></td></tr>
+    </table>
+  </article>
+
+  <article>
+    <header><h4>Leaderboard Rank</h4></header>
+    <table>
+      <tr><td>Score Rank</td><td><strong>#<%= @metrics[:leaderboard][:score_rank] %></strong></td></tr>
+      <tr><td>Streak Rank</td><td><strong>#<%= @metrics[:leaderboard][:streak_rank] %></strong></td></tr>
+    </table>
+  </article>
+</div>
+
+<% if @metrics[:lifetime][:difficulty_histogram].present? %>
+  <article>
+    <header><h4>Performance by Difficulty</h4></header>
+    <table>
+      <thead>
+        <tr><th>Difficulty</th><th>Attempted</th><th>Correct</th><th>Accuracy</th></tr>
+      </thead>
+      <tbody>
+        <% @metrics[:lifetime][:difficulty_histogram].sort_by { |h| h[:difficulty] }.each do |h| %>
+          <tr>
+            <td><%= h[:difficulty] %>/5</td>
+            <td><%= h[:total] %></td>
+            <td><%= h[:correct] %></td>
+            <td><%= h[:total].to_i > 0 ? (h[:correct].to_f / h[:total] * 100).round(1) : 0 %>%</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </article>
+<% end %>

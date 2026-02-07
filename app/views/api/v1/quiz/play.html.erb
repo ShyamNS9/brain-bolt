@@ -1,0 +1,140 @@
+<div id="quiz-container">
+  <div id="stats-bar" style="display:flex;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px;">
+    <span>Score: <strong id="total-score"><%= @result[:current_score] %></strong></span>
+    <span>Streak: <strong id="current-streak"><%= @result[:current_streak] %></strong></span>
+    <span>Difficulty: <strong id="difficulty"><%= @result[:current_difficulty] %></strong>/5</span>
+    <span>Max Streak: <strong id="max-streak"><%= @result[:max_streak] %></strong></span>
+  </div>
+
+  <article id="question-card">
+    <header>
+      <small>Difficulty: <%= @result[:difficulty] %>/5</small>
+      <h3 id="prompt"><%= @result[:prompt] %></h3>
+    </header>
+
+    <div id="choices">
+      <% @result[:choices].each do |choice| %>
+        <button class="choice-btn outline"
+                style="display:block;width:100%;margin-bottom:8px;text-align:left;"
+                onclick="submitAnswer(this, '<%= choice.gsub("'", "\\\\'") %>')">
+          <%= choice %>
+        </button>
+      <% end %>
+    </div>
+
+    <div id="result-area" style="display:none;margin-top:1rem;"></div>
+
+    <footer style="display:flex;gap:8px;">
+      <button id="next-btn" style="display:none;" onclick="loadNextQuestion()">Next Question</button>
+      <button id="new-session-btn" class="outline" onclick="startNewSession()">New Session</button>
+    </footer>
+  </article>
+</div>
+
+<script>
+  let currentQuestionId = <%= @result[:question_id] %>;
+  let sessionId = <%= @result[:session_id] %>;
+  const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+  let answering = false;
+
+  function submitAnswer(btn, choice) {
+    if (answering) return;
+    answering = true;
+
+    document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+
+    const idempotencyKey = crypto.randomUUID();
+
+    fetch('/v1/quiz/answer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+      body: JSON.stringify({
+        question_id: currentQuestionId,
+        selected_answer: choice,
+        idempotency_key: idempotencyKey
+      })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) { alert(data.message); answering = false; return; }
+
+      const area = document.getElementById('result-area');
+      area.style.display = 'block';
+
+      if (data.correct) {
+        area.innerHTML = '<p style="color:#2e7d32;"><strong>Correct!</strong> +' +
+          data.score_delta + ' points (' + data.streak_multiplier + 'x multiplier)</p>';
+        btn.style.borderColor = '#2e7d32';
+        btn.style.color = '#2e7d32';
+      } else {
+        area.innerHTML = '<p style="color:#c62828;"><strong>Wrong!</strong> The answer was: ' +
+          data.correct_answer + '</p>';
+        btn.style.borderColor = '#c62828';
+        btn.style.color = '#c62828';
+      }
+
+      document.getElementById('total-score').textContent = data.total_score;
+      document.getElementById('current-streak').textContent = data.new_streak;
+      document.getElementById('difficulty').textContent = data.new_difficulty;
+      document.getElementById('max-streak').textContent = data.max_streak;
+
+      document.getElementById('next-btn').style.display = 'inline-block';
+    })
+    .catch(err => { console.error('Answer error:', err); answering = false; });
+  }
+
+  function loadNextQuestion() {
+    answering = false;
+    fetch('/v1/quiz/next', {
+      headers: { 'Accept': 'application/json', 'X-CSRF-Token': csrfToken }
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) {
+        document.getElementById('question-card').innerHTML =
+          '<header><h3>All Done!</h3></header><p>' + data.message + '</p>' +
+          '<button onclick="startNewSession()">Start New Session</button>';
+        return;
+      }
+
+      currentQuestionId = data.question_id;
+      sessionId = data.session_id;
+
+      document.querySelector('#question-card header small').textContent = 'Difficulty: ' + data.difficulty + '/5';
+      document.getElementById('prompt').textContent = data.prompt;
+      document.getElementById('total-score').textContent = data.current_score;
+      document.getElementById('current-streak').textContent = data.current_streak;
+      document.getElementById('difficulty').textContent = data.current_difficulty;
+      document.getElementById('max-streak').textContent = data.max_streak;
+
+      const choicesDiv = document.getElementById('choices');
+      choicesDiv.innerHTML = '';
+      data.choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn outline';
+        btn.style = 'display:block;width:100%;margin-bottom:8px;text-align:left;';
+        btn.textContent = c;
+        btn.onclick = function() { submitAnswer(this, c); };
+        choicesDiv.appendChild(btn);
+      });
+
+      document.getElementById('result-area').style.display = 'none';
+      document.getElementById('next-btn').style.display = 'none';
+    })
+    .catch(err => console.error('Next question error:', err));
+  }
+
+  function startNewSession() {
+    fetch('/v1/quiz/new_session', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'X-CSRF-Token': csrfToken }
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) { alert(data.message); return; }
+      // Reload play page with new session
+      window.location.reload();
+    })
+    .catch(err => console.error('New session error:', err));
+  }
+</script>

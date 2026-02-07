@@ -1,0 +1,43 @@
+<h2>Leaderboard</h2>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;">
+  <article>
+    <header><h3>Top Scores</h3></header>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Score</th></tr></thead>
+      <tbody>
+        <% @top_scores.each do |entry| %>
+          <tr>
+            <td><%= entry[:rank] %></td>
+            <td><%= entry[:username] %></td>
+            <td><strong><%= entry[:total_score] %></strong></td>
+          </tr>
+        <% end %>
+        <% if @top_scores.empty? %>
+          <tr><td colspan="3" style="text-align:center;">No scores yet. Be the first!</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+    <footer>Your rank: <strong>#<%= @user_ranks[:score_rank] %></strong></footer>
+  </article>
+
+  <article>
+    <header><h3>Top Streaks</h3></header>
+    <table>
+      <thead><tr><th>#</th><th>Player</th><th>Max Streak</th></tr></thead>
+      <tbody>
+        <% @top_streaks.each do |entry| %>
+          <tr>
+            <td><%= entry[:rank] %></td>
+            <td><%= entry[:username] %></td>
+            <td><strong><%= entry[:max_streak] %></strong></td>
+          </tr>
+        <% end %>
+        <% if @top_streaks.empty? %>
+          <tr><td colspan="3" style="text-align:center;">No streaks yet. Start playing!</td></tr>
+        <% end %>
+      </tbody>
+    </table>
+    <footer>Your rank: <strong>#<%= @user_ranks[:streak_rank] %></strong></footer>
+  </article>
+</div>

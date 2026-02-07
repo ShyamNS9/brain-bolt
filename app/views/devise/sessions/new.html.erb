@@ -1,0 +1,27 @@
+<article style="max-width:500px;margin:2rem auto;">
+  <header><h2>Login</h2></header>
+
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+    <% if flash[:alert] %>
+      <div style="color:#c62828;margin-bottom:1rem;">
+        <p><%= flash[:alert] %></p>
+      </div>
+    <% end %>
+
+    <label for="user_email">Email</label>
+    <%= f.email_field :email, autofocus: true, required: true, placeholder: "your@email.com" %>
+
+    <label for="user_password">Password</label>
+    <%= f.password_field :password, required: true, placeholder: "Your password" %>
+
+    <label>
+      <%= f.check_box :remember_me %> Remember me
+    </label>
+
+    <%= f.submit "Login", style: "width:100%;" %>
+  <% end %>
+
+  <footer style="text-align:center;">
+    Don't have an account? <a href="<%= new_user_registration_path %>">Sign Up</a>
+  </footer>
+</article>

@@ -1,0 +1,14 @@
+<section style="text-align:center;padding:2rem 0;">
+  <h1>BrainBolt</h1>
+  <p>Adaptive Infinite Quiz Platform</p>
+
+  <% if user_signed_in? %>
+    <p>Welcome back, <strong><%= current_user.username %></strong>!</p>
+    <a href="<%= v1_quiz_play_path %>" role="button">Start Playing</a>
+    <a href="<%= v1_leaderboard_path %>" role="button" class="outline">Leaderboard</a>
+  <% else %>
+    <p>Test your knowledge. Build streaks. Climb the leaderboard.</p>
+    <a href="<%= new_user_registration_path %>" role="button">Sign Up</a>
+    <a href="<%= new_user_session_path %>" role="button" class="outline">Login</a>
+  <% end %>
+</section>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= content_for(:title) || "BrainBolt" %></title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= stylesheet_link_tag "application" %>
+</head>
+<body>
+  <header class="container">
+    <nav>
+      <ul>
+        <li><a href="<%= root_path %>"><strong>BrainBolt</strong></a></li>
+      </ul>
+      <ul>
+        <% if user_signed_in? %>
+          <li><a href="<%= v1_quiz_play_path %>">Play</a></li>
+          <li><a href="<%= v1_quiz_metrics_path %>">Stats</a></li>
+          <li><a href="<%= v1_leaderboard_path %>">Leaderboard</a></li>
+          <li>
+            <%= button_to "Logout", destroy_user_session_path, method: :delete, class: "outline secondary", style: "margin:0;padding:4px 12px;" %>
+          </li>
+        <% else %>
+          <li><a href="<%= new_user_session_path %>">Login</a></li>
+          <li><a href="<%= new_user_registration_path %>">Sign Up</a></li>
+        <% end %>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <% if notice.present? %>
+      <article style="padding:8px 16px;margin-bottom:16px;background:#d4edda;border:1px solid #c3e6cb;">
+        <%= notice %>
+      </article>
+    <% end %>
+    <% if alert.present? %>
+      <article style="padding:8px 16px;margin-bottom:16px;background:#f8d7da;border:1px solid #f5c6cb;">
+        <%= alert %>
+      </article>
+    <% end %>
+    <%= yield %>
+  </main>
+</body>
+</html>

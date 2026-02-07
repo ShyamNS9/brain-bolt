@@ -1,0 +1,31 @@
+<article style="max-width:500px;margin:2rem auto;">
+  <header><h2>Sign Up</h2></header>
+
+  <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+    <% if resource.errors.any? %>
+      <div style="color:#c62828;margin-bottom:1rem;">
+        <% resource.errors.full_messages.each do |msg| %>
+          <p><%= msg %></p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <label for="user_username">Username</label>
+    <%= f.text_field :username, autofocus: true, required: true, placeholder: "Choose a username (3-20 chars)" %>
+
+    <label for="user_email">Email</label>
+    <%= f.email_field :email, required: true, placeholder: "your@email.com" %>
+
+    <label for="user_password">Password</label>
+    <%= f.password_field :password, required: true, placeholder: "Min 6 characters" %>
+
+    <label for="user_password_confirmation">Confirm Password</label>
+    <%= f.password_field :password_confirmation, required: true, placeholder: "Repeat password" %>
+
+    <%= f.submit "Sign Up", style: "width:100%;" %>
+  <% end %>
+
+  <footer style="text-align:center;">
+    Already have an account? <a href="<%= new_user_session_path %>">Login</a>
+  </footer>
+</article>
