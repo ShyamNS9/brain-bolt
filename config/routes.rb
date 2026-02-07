@@ -14,7 +14,6 @@ Rails.application.routes.draw do
       # JSON API
       get  "quiz/next",        to: "quiz#next_question"
       post "quiz/answer",      to: "quiz#answer"
-      post "quiz/new_session", to: "quiz#new_session"
 
       get "leaderboard/score",  to: "leaderboard#score"
       get "leaderboard/streak", to: "leaderboard#streak"
@@ -27,7 +26,6 @@ Rails.application.routes.draw do
     get  "quiz/next",       to: "quiz#next_question",  as: :v1_quiz_next
     post "quiz/answer",     to: "quiz#answer",         as: :v1_quiz_answer
     get  "quiz/metrics",    to: "quiz#metrics",        as: :v1_quiz_metrics, defaults: { format: :html }
-    post "quiz/new_session", to: "quiz#new_session",   as: :v1_quiz_new_session
 
     get "leaderboard",        to: "leaderboard#index",  as: :v1_leaderboard, defaults: { format: :html }
     get "leaderboard/score",  to: "leaderboard#score",  as: :v1_leaderboard_score

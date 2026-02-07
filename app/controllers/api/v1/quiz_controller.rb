@@ -29,16 +29,8 @@ module Api
 
       # POST /v1/quiz/answer
       def answer
-        session = current_user.active_session
-
-        unless session
-          render json: { error: :no_session, message: "No active session" }, status: :unprocessable_entity
-          return
-        end
-
         result = Quiz::AnswerService.new(
           user: current_user,
-          session: session,
           question_id: params[:question_id],
           selected_answer: params[:selected_answer],
           idempotency_key: params[:idempotency_key]
@@ -59,17 +51,6 @@ module Api
           format.html
           format.json { render json: @metrics }
         end
-      end
-
-      # POST /v1/quiz/new_session
-      def new_session
-        current_session = current_user.active_session
-        current_session&.update!(ended_at: Time.current)
-
-        current_user.user_state.update!(current_difficulty: 2)
-
-        result = Quiz::NextQuestionService.new(current_user).call
-        render json: result
       end
     end
   end

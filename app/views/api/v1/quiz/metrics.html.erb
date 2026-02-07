@@ -1,20 +1,6 @@
 <h2>Your Stats</h2>
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-  <% if @metrics[:current_session] %>
-    <article>
-      <header><h4>Current Session</h4></header>
-      <table>
-        <tr><td>Score</td><td><strong><%= @metrics[:current_session][:session_score] %></strong></td></tr>
-        <tr><td>Questions</td><td><%= @metrics[:current_session][:questions_answered] %></td></tr>
-        <tr><td>Correct</td><td><%= @metrics[:current_session][:correct_answers] %></td></tr>
-        <tr><td>Accuracy</td><td><%= @metrics[:current_session][:accuracy] %>%</td></tr>
-        <tr><td>Best Streak (Session)</td><td><%= @metrics[:current_session][:max_streak] %></td></tr>
-        <tr><td>Max Difficulty</td><td><%= @metrics[:current_session][:max_difficulty] %>/5</td></tr>
-      </table>
-    </article>
-  <% end %>
-
   <article>
     <header><h4>Current State</h4></header>
     <table>
@@ -28,7 +14,6 @@
   <article>
     <header><h4>Lifetime Stats</h4></header>
     <table>
-      <tr><td>Total Sessions</td><td><%= @metrics[:lifetime][:total_sessions] %></td></tr>
       <tr><td>Total Questions</td><td><%= @metrics[:lifetime][:total_questions] %></td></tr>
       <tr><td>Total Correct</td><td><%= @metrics[:lifetime][:total_correct] %></td></tr>
       <tr><td>Overall Accuracy</td><td><%= @metrics[:lifetime][:overall_accuracy] %>%</td></tr>

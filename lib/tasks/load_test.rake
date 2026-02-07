@@ -26,7 +26,6 @@ namespace :load_test do
     user_ids = users.pluck(:id)
 
     AnswerLog.where(user_id: user_ids).delete_all
-    QuizSession.where(user_id: user_ids).delete_all
     UserState.where(user_id: user_ids).delete_all
     LeaderboardScore.where(user_id: user_ids).delete_all
     LeaderboardStreak.where(user_id: user_ids).delete_all

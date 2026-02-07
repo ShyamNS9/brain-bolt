@@ -1,6 +1,5 @@
 class AnswerLog < ApplicationRecord
   belongs_to :user
-  belongs_to :quiz_session
   belongs_to :question
 
   validates :answer, presence: true

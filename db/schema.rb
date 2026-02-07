@@ -10,13 +10,12 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_02_07_071005) do
+ActiveRecord::Schema[7.2].define(version: 2026_02_07_110220) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
   create_table "answer_logs", force: :cascade do |t|
     t.bigint "user_id", null: false
-    t.bigint "quiz_session_id", null: false
     t.bigint "question_id", null: false
     t.integer "difficulty", null: false
     t.string "answer", null: false
@@ -32,7 +31,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_07_071005) do
     t.datetime "updated_at", null: false
     t.index ["idempotency_key"], name: "index_answer_logs_on_idempotency_key", unique: true
     t.index ["question_id"], name: "index_answer_logs_on_question_id"
-    t.index ["quiz_session_id"], name: "index_answer_logs_on_quiz_session_id"
     t.index ["user_id", "flagged"], name: "index_answer_logs_on_user_id_and_flagged"
     t.index ["user_id", "question_id"], name: "index_answer_logs_on_user_id_and_question_id"
     t.index ["user_id"], name: "index_answer_logs_on_user_id"
@@ -69,22 +67,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_07_071005) do
     t.index ["difficulty"], name: "index_questions_on_difficulty"
   end
 
-  create_table "quiz_sessions", force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.decimal "session_score", precision: 12, scale: 2, default: "0.0", null: false
-    t.integer "questions_answered", default: 0, null: false
-    t.integer "correct_answers", default: 0, null: false
-    t.integer "max_streak", default: 0, null: false
-    t.integer "max_difficulty", default: 1, null: false
-    t.datetime "last_activity_at"
-    t.datetime "ended_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["user_id", "created_at"], name: "index_quiz_sessions_on_user_id_and_created_at"
-    t.index ["user_id", "ended_at"], name: "index_quiz_sessions_on_user_id_and_ended_at"
-    t.index ["user_id"], name: "index_quiz_sessions_on_user_id"
-  end
-
   create_table "user_states", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.integer "current_difficulty", default: 2, null: false
@@ -112,11 +94,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_07_071005) do
   end
 
   add_foreign_key "answer_logs", "questions"
-  add_foreign_key "answer_logs", "quiz_sessions"
   add_foreign_key "answer_logs", "users"
   add_foreign_key "leaderboard_scores", "users"
   add_foreign_key "leaderboard_streaks", "users"
-  add_foreign_key "quiz_sessions", "users"
   add_foreign_key "user_states", "questions", column: "last_question_id"
   add_foreign_key "user_states", "users"
 end

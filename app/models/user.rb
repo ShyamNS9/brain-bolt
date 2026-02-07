@@ -2,7 +2,6 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable, :rememberable, :validatable
 
   has_one  :user_state, dependent: :destroy
-  has_many :quiz_sessions, dependent: :destroy
   has_many :answer_logs, dependent: :destroy
   has_one  :leaderboard_score, dependent: :destroy
   has_one  :leaderboard_streak, dependent: :destroy
@@ -14,10 +13,6 @@ class User < ApplicationRecord
                                  message: "only allows letters, numbers, and underscores" }
 
   after_create :initialize_user_records
-
-  def active_session
-    quiz_sessions.where(ended_at: nil).order(created_at: :desc).first
-  end
 
   private
 

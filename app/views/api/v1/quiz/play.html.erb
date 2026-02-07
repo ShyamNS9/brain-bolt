@@ -24,16 +24,14 @@
 
     <div id="result-area" style="display:none;margin-top:1rem;"></div>
 
-    <footer style="display:flex;gap:8px;">
+    <footer>
       <button id="next-btn" style="display:none;" onclick="loadNextQuestion()">Next Question</button>
-      <button id="new-session-btn" class="outline" onclick="startNewSession()">New Session</button>
     </footer>
   </article>
 </div>
 
 <script>
   let currentQuestionId = <%= @result[:question_id] %>;
-  let sessionId = <%= @result[:session_id] %>;
   const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
   let answering = false;
 
@@ -92,13 +90,11 @@
     .then(data => {
       if (data.error) {
         document.getElementById('question-card').innerHTML =
-          '<header><h3>All Done!</h3></header><p>' + data.message + '</p>' +
-          '<button onclick="startNewSession()">Start New Session</button>';
+          '<header><h3>All Done!</h3></header><p>' + data.message + '</p>';
         return;
       }
 
       currentQuestionId = data.question_id;
-      sessionId = data.session_id;
 
       document.querySelector('#question-card header small').textContent = 'Difficulty: ' + data.difficulty + '/5';
       document.getElementById('prompt').textContent = data.prompt;
@@ -122,19 +118,5 @@
       document.getElementById('next-btn').style.display = 'none';
     })
     .catch(err => console.error('Next question error:', err));
-  }
-
-  function startNewSession() {
-    fetch('/v1/quiz/new_session', {
-      method: 'POST',
-      headers: { 'Accept': 'application/json', 'X-CSRF-Token': csrfToken }
-    })
-    .then(r => r.json())
-    .then(data => {
-      if (data.error) { alert(data.message); return; }
-      // Reload play page with new session
-      window.location.reload();
-    })
-    .catch(err => console.error('New session error:', err));
   }
 </script>

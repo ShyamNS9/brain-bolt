@@ -3,9 +3,8 @@ module Quiz
     MINIMUM_RESPONSE_TIME_MS = 2000
     HARD_QUESTION_FLAG_THRESHOLD_MS = 3000
 
-    def initialize(user:, session:, question_id:, selected_answer:, idempotency_key:)
+    def initialize(user:, question_id:, selected_answer:, idempotency_key:)
       @user = user
-      @session = session
       @user_state = user.user_state
       @question_id = question_id
       @selected_answer = selected_answer
@@ -25,50 +24,44 @@ module Quiz
         return error_response(:question_mismatch, "This question was not served to you")
       end
 
-      # 3. Validate session is active
-      unless @session.active?
-        return error_response(:session_ended, "Session has ended")
-      end
-
-      # 4. Validate answer is one of the choices
+      # 3. Validate answer is one of the choices
       unless question.choices.include?(@selected_answer)
         return error_response(:invalid_answer, "Answer must be one of the provided choices")
       end
 
-      # 5. Calculate response time
+      # 4. Calculate response time
       response_time_ms = calculate_response_time
 
-      # 6. Evaluate correctness
+      # 5. Evaluate correctness
       correct = (@selected_answer == question.correct_answer)
 
-      # 7. Update streak
+      # 6. Update streak
       streak_result = StreakService.update(
         current_streak: @user_state.streak,
         max_streak: @user_state.max_streak,
         correct: correct
       )
 
-      # 8. Calculate score (using NEW streak value for correct answers)
+      # 7. Calculate score (using NEW streak value for correct answers)
       scoring_result = ScoringService.calculate(
         difficulty: @user_state.current_difficulty,
         streak: streak_result[:new_streak],
         correct: correct
       )
 
-      # 9. Compute new difficulty
+      # 8. Compute new difficulty
       new_difficulty = AdaptiveDifficultyService.next_difficulty(
         current_difficulty: @user_state.current_difficulty,
         correct: correct
       )
 
-      # 10. Flag suspicious answers
+      # 9. Flag suspicious answers
       flagged = should_flag?(response_time_ms, @user_state.current_difficulty, correct)
 
-      # 11. Execute all updates in a single transaction
+      # 10. Execute all updates in a single transaction
       ActiveRecord::Base.transaction do
         AnswerLog.create!(
           user: @user,
-          quiz_session: @session,
           question: question,
           difficulty: @user_state.current_difficulty,
           answer: @selected_answer,
@@ -82,7 +75,6 @@ module Quiz
           answered_at: Time.current
         )
 
-        # Update user_state (global state per doc spec)
         @user_state.update!(
           current_difficulty: new_difficulty,
           streak: streak_result[:new_streak],
@@ -94,21 +86,10 @@ module Quiz
           state_version: @user_state.state_version + 1
         )
 
-        # Update session-level stats
-        @session.update!(
-          session_score: @session.session_score + scoring_result[:score_delta],
-          questions_answered: @session.questions_answered + 1,
-          correct_answers: @session.correct_answers + (correct ? 1 : 0),
-          max_streak: [ @session.max_streak, streak_result[:new_streak] ].max,
-          max_difficulty: [ @session.max_difficulty, new_difficulty ].max,
-          last_activity_at: Time.current
-        )
-
-        # Update leaderboards
         Leaderboard::UpdateService.call(user: @user)
       end
 
-      # 12. Build response
+      # 11. Build response
       {
         correct: correct,
         correct_answer: question.correct_answer,
@@ -118,9 +99,8 @@ module Quiz
         new_streak: streak_result[:new_streak],
         max_streak: streak_result[:new_max_streak],
         total_score: @user_state.reload.total_score,
-        session_score: @session.reload.session_score,
-        questions_answered: @session.questions_answered,
-        accuracy: @session.accuracy,
+        questions_answered: @user.answer_logs.count,
+        accuracy: calculate_accuracy,
         leaderboard_rank_score: LeaderboardScore.rank_for(@user),
         leaderboard_rank_streak: LeaderboardStreak.rank_for(@user),
         state_version: @user_state.state_version,
@@ -128,7 +108,6 @@ module Quiz
       }
 
     rescue ActiveRecord::RecordNotUnique
-      # Race condition: another thread inserted with same idempotency_key
       existing = AnswerLog.find_by!(idempotency_key: @idempotency_key)
       build_idempotent_response(existing)
     end
@@ -147,9 +126,15 @@ module Quiz
       false
     end
 
+    def calculate_accuracy
+      total = @user.answer_logs.count
+      return 0.0 if total.zero?
+      correct_count = @user.answer_logs.where(correct: true).count
+      (correct_count.to_f / total * 100).round(1)
+    end
+
     def build_idempotent_response(answer_log)
       user_state = answer_log.user.user_state
-      session = answer_log.quiz_session
 
       {
         correct: answer_log.correct,
@@ -160,9 +145,8 @@ module Quiz
         new_streak: user_state.streak,
         max_streak: user_state.max_streak,
         total_score: user_state.total_score,
-        session_score: session.session_score,
-        questions_answered: session.questions_answered,
-        accuracy: session.accuracy,
+        questions_answered: answer_log.user.answer_logs.count,
+        accuracy: calculate_accuracy,
         leaderboard_rank_score: LeaderboardScore.rank_for(answer_log.user),
         leaderboard_rank_streak: LeaderboardStreak.rank_for(answer_log.user),
         state_version: user_state.state_version,
